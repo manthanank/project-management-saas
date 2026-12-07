@@ -88,6 +88,40 @@ export async function POST(request: Request) {
 
     serverIssues = [newIssue, ...serverIssues];
 
+    if (isDatabaseConfigured()) {
+      try {
+        let project = await prisma.project.findFirst();
+        if (!project) {
+          const workspace = await prisma.workspace.upsert({
+            where: { slug: "acme-corp" },
+            update: {},
+            create: { name: "Acme Enterprise Engineering", slug: "acme-corp", plan: "ENTERPRISE" },
+          });
+          project = await prisma.project.create({
+            data: {
+              name: "Engineering Core",
+              key: "ENG",
+              workspaceId: workspace.id,
+            },
+          });
+        }
+        await prisma.issue.create({
+          data: {
+            id: newIssue.id,
+            identifier: newIssue.key,
+            title: newIssue.title,
+            description: newIssue.description,
+            status: newIssue.status,
+            priority: String(newIssue.priority).toUpperCase(),
+            points: newIssue.points,
+            projectId: project.id,
+          },
+        });
+      } catch (dbErr) {
+        console.warn("[Tasks API] Database create error, stored in memory:", (dbErr as Error).message);
+      }
+    }
+
     return NextResponse.json({
       success: true,
       message: "Sprint issue created",
@@ -108,6 +142,17 @@ export async function PUT(request: Request) {
     serverIssues = serverIssues.map((i) =>
       i.id === id ? { ...i, status } : i
     );
+
+    if (isDatabaseConfigured()) {
+      try {
+        await prisma.issue.update({
+          where: { id },
+          data: { status },
+        });
+      } catch (dbErr) {
+        console.warn("[Tasks API] Database update error:", (dbErr as Error).message);
+      }
+    }
 
     return NextResponse.json({
       success: true,

@@ -13,7 +13,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://project-management-saas-rouge.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://project-management-saas-app.netlify.app"),
   title: "PULSE | Enterprise Agile Workspaces & Sprint Velocity",
   description:
     "Next-gen project orchestration SaaS for engineering teams. Real-time Kanban, WebSockets presence sync, epics roadmap, and automated burndown telemetry.",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     title: "PULSE | Enterprise Agile Workspaces",
     description: "Real-time Kanban, WebSockets presence, and sprint burndown velocity telemetry.",
     type: "website",
-    url: "https://project-management-saas-rouge.vercel.app",
+    url: "https://project-management-saas-app.netlify.app",
     siteName: "PULSE PM",
   },
   twitter: {

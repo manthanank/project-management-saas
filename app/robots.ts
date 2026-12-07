@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/api/"],
     },
-    sitemap: "https://project-management-saas-delta.vercel.app/sitemap.xml",
+    sitemap: "https://project-management-saas-app.netlify.app/sitemap.xml",
   };
 }
 

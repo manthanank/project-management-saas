@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Issue, INITIAL_ISSUES, USERS } from "@/lib/data";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
+import { triggerWorkspaceEvent } from "@/lib/pusher";
 
 let serverIssues: Issue[] = [...INITIAL_ISSUES];
 
@@ -122,6 +123,8 @@ export async function POST(request: Request) {
       }
     }
 
+    await triggerWorkspaceEvent("workspace-acme-core", "ISSUE_CREATED", newIssue);
+
     return NextResponse.json({
       success: true,
       message: "Sprint issue created",
@@ -153,6 +156,8 @@ export async function PUT(request: Request) {
         console.warn("[Tasks API] Database update error:", (dbErr as Error).message);
       }
     }
+
+    await triggerWorkspaceEvent("workspace-acme-core", "ISSUE_UPDATED", { id, status });
 
     return NextResponse.json({
       success: true,
